@@ -46,6 +46,7 @@ interface AnnouncementSettings {
 export default function AdminPanel() {
   // Auth state
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
   const [authError, setAuthError] = useState(false);
 
@@ -124,8 +125,9 @@ export default function AdminPanel() {
   // Auth handler
   const handleAuth = (e: React.FormEvent) => {
     e.preventDefault();
+    const adminUsername = 'admin123';
     const adminPassword = 'admin123';
-    if (passcode === adminPassword) {
+    if (username === adminUsername && passcode === adminPassword) {
       localStorage.setItem('portfolio_role', 'owner');
       setIsAuthenticated(true);
       setAuthError(false);
@@ -138,6 +140,7 @@ export default function AdminPanel() {
   const handleLogout = () => {
     localStorage.removeItem('portfolio_role');
     setIsAuthenticated(false);
+    setUsername('');
     setPasscode('');
   };
 
@@ -270,23 +273,41 @@ export default function AdminPanel() {
           <div>
             <h1 className="text-xl sm:text-2xl font-serif font-bold tracking-tight">Admin Gate</h1>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 font-light">
-              Enter passcode to access monitoring & controls.
+              Enter your username and passcode to access monitoring & controls.
             </p>
           </div>
 
-          <div className="w-full">
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={passcode}
-              onChange={(e) => setPasscode(e.target.value)}
-              className="w-full bg-surface-light border border-border rounded-xl px-4 py-3 text-center text-lg focus:outline-none focus:border-electric focus:ring-1 focus:ring-electric/50 transition-all font-sans"
-              required
-              autoFocus
-            />
+          <div className="w-full space-y-3">
+            <label className="block text-left text-sm">
+              Username
+              <input
+                type="text"
+                name="username"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="mt-1 w-full bg-surface-light border border-border rounded-xl px-4 py-3 text-lg focus:outline-none focus:border-electric focus:ring-1 focus:ring-electric/50 transition-all font-sans"
+                required
+                autoFocus
+              />
+            </label>
+            <label className="block text-left text-sm">
+              Passcode
+              <input
+                type="password"
+                name="password"
+                autoComplete="current-password"
+                value={passcode}
+                onChange={(e) => setPasscode(e.target.value)}
+                className="mt-1 w-full bg-surface-light border border-border rounded-xl px-4 py-3 text-lg focus:outline-none focus:border-electric focus:ring-1 focus:ring-electric/50 transition-all font-sans"
+                required
+              />
+            </label>
             {authError && (
-              <p className="text-red-500 text-xs mt-2 font-mono flex items-center justify-center gap-1">
-                <X size={12} /> Access Denied. Invalid Passcode.
+              <p role="alert" className="text-red-500 text-xs font-mono flex items-center justify-center gap-1">
+                <X size={12} /> Invalid username or passcode.
               </p>
             )}
           </div>
